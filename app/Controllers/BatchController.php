@@ -19,16 +19,21 @@ class BatchController extends Controller
         $page = max(1, (int) $request->query('page', 1));
         $search = trim((string) $request->query('search', ''));
         $filter = $request->query('filter', 'all');
+        if (!in_array($filter, ['all', 'active', 'expiring', 'expired'], true)) {
+            $filter = 'all';
+        }
+        $watchDays = ExpiryStatusService::thresholds()['watch'];
 
         $where = [];
         $params = [];
-        if ($search) {
-            $where[] = '(m.name LIKE :search1 OR mb.batch_number LIKE :search2)';
-            $params['search1'] = '%' . $search . '%';
-            $params['search2'] = '%' . $search . '%';
+        if ($search !== '') {
+            $where[] = '(m.name LIKE :name OR mb.batch_number LIKE :batch OR m.code LIKE :code)';
+            $term = '%' . $search . '%';
+            $params = ['name' => $term, 'batch' => $term, 'code' => $term];
         }
         if ($filter === 'expiring') {
-            $where[] = "mb.status = 'active' AND mb.available_qty > 0 AND mb.expired_date BETWEEN CURDATE() AND DATE_ADD(CURDATE(), INTERVAL 90 DAY)";
+            $where[] = "mb.status = 'active' AND mb.available_qty > 0 AND mb.expired_date BETWEEN CURDATE() AND DATE_ADD(CURDATE(), INTERVAL :watch_days DAY)";
+            $params['watch_days'] = $watchDays;
         } elseif ($filter === 'expired') {
             $where[] = "mb.expired_date < CURDATE()";
         } elseif ($filter === 'active') {
@@ -51,7 +56,7 @@ class BatchController extends Controller
             "SELECT mb.*, m.name AS medicine_name, m.code AS medicine_code
              FROM medicine_batches mb JOIN medicines m ON m.id = mb.medicine_id
              {$whereSql}
-             ORDER BY mb.expired_date ASC
+             ORDER BY mb.expired_date ASC, mb.id ASC
              LIMIT {$perPage} OFFSET {$offset}"
         );
         $stmt->execute($params);
@@ -63,6 +68,7 @@ class BatchController extends Controller
             'pagination' => ['total' => $total, 'page' => $page, 'per_page' => $perPage, 'total_pages' => $totalPages],
             'search' => $search,
             'filter' => $filter,
+            'watchDays' => $watchDays,
         ]);
     }
 

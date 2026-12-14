@@ -3,17 +3,28 @@
 /** @var array $lowStock */
 /** @var array $expiringSoon */
 /** @var array $recentTransactions */
+use App\Core\Auth;
 use App\Services\ExpiryStatusService;
 
 $greetingHour = (int) date('G');
 $greeting = $greetingHour < 11 ? 'Selamat pagi' : ($greetingHour < 15 ? 'Selamat siang' : ($greetingHour < 19 ? 'Selamat sore' : 'Selamat malam'));
 ?>
-<div class="page-header">
-    <div>
-        <p class="page-title">Selamat datang kembali, <?= e(explode(' ', $currentUser['full_name'] ?? 'Pengguna')[0]) ?></p>
-        <p class="page-subtitle"><?= e($greeting) ?> — <?= e(format_date_id(date('Y-m-d'))) ?></p>
+<header class="overview-banner">
+    <div class="overview-copy">
+        <p class="overview-date"><?= e(format_date_id(date('Y-m-d'))) ?></p>
+        <h1><?= e($greeting) ?>, <?= e($currentUser['full_name'] ?? 'Pengguna') ?>.</h1>
+        <p class="overview-lead">Pantau transaksi hari ini dan periksa stok yang perlu ditinjau.</p>
+        <div class="overview-actions">
+            <?php if (Auth::can('sales.create')): ?>
+                <a class="btn btn-primary" href="/pos"><svg class="icon" aria-hidden="true"><use href="/assets/icons/sprite.svg#ic-cart"></use></svg> Buka POS</a>
+            <?php endif; ?>
+            <?php if (Auth::can('inventory.view')): ?>
+                <a class="btn btn-outline" href="/stock/batches?filter=expiring"><svg class="icon" aria-hidden="true"><use href="/assets/icons/sprite.svg#ic-clock"></use></svg> Cek batch</a>
+            <?php endif; ?>
+        </div>
     </div>
-</div>
+    <img class="overview-mascot" src="/assets/img/clipboard-mascot.webp" alt="" width="660" height="660">
+</header>
 
 <div class="stat-grid">
     <div class="stat-card">
@@ -46,7 +57,7 @@ $greeting = $greetingHour < 11 ? 'Selamat pagi' : ($greetingHour < 15 ? 'Selamat
     </div>
     <div class="stat-card">
         <div class="stat-card-top">
-            <span class="stat-label">Akan Expired</span>
+            <span class="stat-label">Akan Kedaluwarsa</span>
             <span class="stat-icon"><svg class="icon"><use href="/assets/icons/sprite.svg#ic-clock"></use></svg></span>
         </div>
         <span class="stat-value"><?= (int) $stats['expiring_soon_count'] ?></span>
@@ -119,8 +130,11 @@ $greeting = $greetingHour < 11 ? 'Selamat pagi' : ($greetingHour < 15 ? 'Selamat
     </div>
 
     <div class="card-surface card-pad">
-        <p class="section-card-title">Akan Expired</p>
+        <p class="section-card-title">Akan Kedaluwarsa</p>
         <p class="section-card-subtitle">Batch mendekati tanggal kedaluwarsa</p>
+        <?php if (Auth::can('inventory.view')): ?>
+            <a class="widget-link" href="/stock/batches?filter=expiring">Lihat semua batch dalam pantauan <span aria-hidden="true">&#8594;</span></a>
+        <?php endif; ?>
         <?php if (empty($expiringSoon)): ?>
             <div class="empty-state" style="padding:24px 8px;"><p>Tidak ada batch yang mendekati expired.</p></div>
         <?php else: ?>

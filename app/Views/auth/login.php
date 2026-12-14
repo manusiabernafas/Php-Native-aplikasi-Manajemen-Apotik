@@ -1,18 +1,20 @@
 <div class="auth-shell">
     <div class="auth-brand-pane">
         <div class="auth-logo">
-            <div class="sidebar-brand-mark" style="background:rgba(255,255,255,0.18);">AC</div>
+            <span class="sidebar-brand-mark" aria-hidden="true">AC</span>
             <?= e(setting('pharmacy.name', 'ApotekCare')) ?>
         </div>
         <div class="auth-brand-copy">
-            <h1>Kelola apotek Anda dengan lebih rapi dan cepat.</h1>
-            <p>Stok, batch, expired, barcode, hingga laporan — semua tercatat dalam satu sistem yang bisa diandalkan setiap hari, online maupun saat koneksi terputus.</p>
+            <h1>Inventaris &amp;<br>kasir apotek</h1>
+            <p>Pantau inventaris, batch, dan transaksi apotek dalam satu tempat.</p>
         </div>
+        <img class="auth-mascot" src="/assets/img/clipboard-mascot.webp" alt="" width="660" height="660">
         <div class="auth-brand-foot">&copy; <?= date('Y') ?> <?= e(setting('pharmacy.name', 'ApotekCare')) ?>. Seluruh hak cipta dilindungi.</div>
     </div>
     <div class="auth-form-pane">
         <div class="auth-form-card">
-            <h2 style="margin-bottom:4px;">Masuk ke akun Anda</h2>
+            <p class="auth-mobile-brand"><?= e(setting('pharmacy.name', 'ApotekCare')) ?></p>
+            <h2>Masuk ke akun Anda</h2>
             <p style="color:var(--color-ink-muted);font-size:13px;margin-bottom:24px;">Masukkan kredensial Anda untuk melanjutkan.</p>
 
             <?php if ($error = flash('error')): ?>
@@ -22,12 +24,12 @@
             <form method="POST" action="/login" data-loading-text="Memproses...">
                 <?= csrf_field() ?>
                 <div class="form-group">
-                    <label class="form-label" for="username">Username atau Email<span class="required">*</span></label>
-                    <input type="text" id="username" name="username" class="form-control" value="<?= e(old('username')) ?>" autofocus required>
+                    <label class="form-label" for="username">Username atau Email<span class="required" aria-hidden="true">*</span></label>
+                    <input type="text" id="username" name="username" autocomplete="username" class="form-control" value="<?= e(old('username')) ?>" autofocus required>
                 </div>
                 <div class="form-group">
-                    <label class="form-label" for="password">Password<span class="required">*</span></label>
-                    <input type="password" id="password" name="password" class="form-control" required>
+                    <label class="form-label" for="password">Password<span class="required" aria-hidden="true">*</span></label>
+                    <input type="password" id="password" name="password" autocomplete="current-password" class="form-control" required>
                 </div>
                 <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">Masuk</button>
             </form>

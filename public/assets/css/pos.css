@@ -19,7 +19,7 @@ body { font-family: var(--font-sans); background: var(--color-bg); color: var(--
   padding: 6px 14px; border-radius: 999px; border: 1px solid var(--color-border);
   background: var(--color-surface); font-size: 12.5px; cursor: pointer; color: var(--color-ink-muted); font-weight: 600;
 }
-.pos-chip.is-active { background: var(--color-primary); color: #fff; border-color: var(--color-primary); }
+.pos-chip.is-active { background: var(--color-primary); color: var(--button-ink); border-color: var(--color-primary); }
 
 .pos-product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
 .pos-product-card {
@@ -62,4 +62,17 @@ body { font-family: var(--font-sans); background: var(--color-bg); color: var(--
   .pos-content { overflow-y: auto; }
   .pos-panel-left { border-right: none; border-bottom: 1px solid var(--color-border); }
   .pos-panel-right { min-height: 400px; }
+}
+
+.pos-shell { height: 100dvh; }
+.pos-topbar { border-bottom: 2px solid var(--brand-gold); }
+.pos-topbar-title strong { font-family: var(--font-display); font-size: 16px; font-weight: 400; }
+.pos-panel-right, .pos-panel-left { min-width: 0; }
+.pos-product-card { box-shadow: 2px 2px var(--color-border); }
+@media (max-width: 480px) {
+  .pos-topbar { display: grid; grid-template-columns: auto minmax(0, 1fr); height: auto; min-height: 56px; padding: 9px 12px; gap: 6px; }
+  .pos-topbar .topbar-right { grid-column: 1 / -1; flex-wrap: wrap; }
+  .pos-product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pos-cart-item { flex-wrap: wrap; }
+  .pos-cart-item-subtotal { width: auto; }
 }

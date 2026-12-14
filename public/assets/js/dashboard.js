@@ -3,11 +3,26 @@
 
   if (typeof Chart === 'undefined') return;
 
-  var PALETTE = ['#2563A6', '#5B9FE3', '#8FC7F5', '#BFDFFF', '#1B4C82'];
+  var PALETTE = ['#9C6644', '#8FD3C3', '#F7C627', '#F06E26', '#524331'];
 
-  Chart.defaults.font.family = "-apple-system, 'Segoe UI', Inter, Roboto, sans-serif";
+  Chart.defaults.font.family = "'Space Grotesk', 'Segoe UI', sans-serif";
   Chart.defaults.font.size = 12;
-  Chart.defaults.color = '#5B6B82';
+  function refreshChartTheme() {
+    Chart.defaults.color = getComputedStyle(document.documentElement).getPropertyValue('--color-ink-muted').trim();
+    ['chartSales', 'chartTopProducts', 'chartTopCategories'].forEach(function (id) {
+      var chart = Chart.getChart(id);
+      if (!chart) return;
+      Object.values(chart.options.scales || {}).forEach(function (scale) {
+        scale.ticks.color = Chart.defaults.color;
+      });
+      chart.options.plugins.legend.labels.color = Chart.defaults.color;
+      chart.update('none');
+    });
+  }
+  refreshChartTheme();
+  new MutationObserver(refreshChartTheme).observe(document.documentElement, {
+    attributes: true, attributeFilter: ['data-theme'],
+  });
 
   var salesChart = null;
   var seriesCache = { 7: null, 30: null };
@@ -27,7 +42,7 @@
           label: 'Penjualan',
           data: series.data,
           borderColor: PALETTE[0],
-          backgroundColor: 'rgba(37, 99, 166, 0.08)',
+          backgroundColor: 'rgba(156, 102, 68, 0.15)',
           fill: true,
           tension: 0.35,
           pointRadius: 2.5,
@@ -37,7 +52,7 @@
       options: {
         plugins: { legend: { display: false }, tooltip: { callbacks: { label: function (c) { return money(c.parsed.y); } } } },
         scales: {
-          y: { ticks: { callback: function (v) { return money(v); } }, grid: { color: '#EEF3FA' } },
+          y: { ticks: { callback: function (v) { return money(v); } }, grid: { color: 'rgba(156, 102, 68, 0.23)' } },
           x: { grid: { display: false } },
         },
       },
@@ -74,7 +89,7 @@
         new Chart(topProductsCtx, {
           type: 'bar',
           data: { labels: d.top_products.labels, datasets: [{ label: 'Terjual', data: d.top_products.data, backgroundColor: PALETTE[1], borderRadius: 6, maxBarThickness: 36 }] },
-          options: { indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: { grid: { color: '#EEF3FA' } }, y: { grid: { display: false } } } },
+          options: { indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: { grid: { color: 'rgba(156, 102, 68, 0.23)' } }, y: { grid: { display: false } } } },
         });
       }
 
@@ -86,6 +101,7 @@
           options: { plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, padding: 14 } } }, cutout: '62%' },
         });
       }
+      refreshChartTheme();
     })
     .catch(function () {
       if (window.ApotekCare) window.ApotekCare.toast('Gagal memuat grafik dashboard.', 'error');

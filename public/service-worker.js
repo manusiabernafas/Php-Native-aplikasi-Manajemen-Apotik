@@ -1,10 +1,11 @@
-const CACHE_NAME = 'apotekcare-shell-v2';
+const CACHE_NAME = 'apotekcare-shell-v3';
 
 const SHELL_ASSETS = [
   '/manifest.json',
   '/offline.html',
   '/assets/css/tokens.css',
   '/assets/css/app.css',
+  '/assets/img/clipboard-mascot.webp',
   '/assets/js/app.js',
   '/assets/icons/sprite.svg',
   '/assets/icons/icon-192.svg',
